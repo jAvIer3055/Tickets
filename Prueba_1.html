@@ -1,557 +1,415 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ticket de Salida: Valorización Algebraica</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            inst: {
-              navy: '#002D62',
-              blue: '#0072CE',
-              light: '#F4F6F9',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket de Salida - Valorización Algebraica</title>
   <style>
-    /* Estilos de apoyo para fracciones y expresiones matemáticas nativas (sin librerías externas lentas) */
-    .math {
-      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
-      font-size: 1.15rem;
-      letter-spacing: 0.01em;
+    :root {
+      --primary: #002D62;
+      --accent: #0072CE;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --success: #16A34A;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --border: #CBD5E1;
     }
-    .frac {
-      display: inline-flex;
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 45, 98, 0.18);
+    }
+    header h1 { margin: 0 0 6px 0; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 4px solid var(--accent);
+    }
+    .card.meta { border-left-color: var(--primary); }
+    .card h2 {
+      font-size: 1.02rem;
+      margin: 0 0 12px 0;
+      color: var(--primary);
+    }
+    .math-expr {
+      display: block;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #F1F5F9;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0 14px 0;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .options {
+      display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+    .option-label {
+      display: flex;
       align-items: center;
-      vertical-align: middle;
-      margin: 0 0.2rem;
-      line-height: 1.15;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.96rem;
     }
-    .frac .num {
-      border-bottom: 1.5px solid currentColor;
-      padding: 0 0.35rem 0.1rem;
+    .option-label:hover { background: #F8FAFC; border-color: var(--accent); }
+    .option-label input { accent-color: var(--accent); transform: scale(1.15); }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
     }
-    .frac .den {
-      padding: 0.1rem 0.35rem 0;
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    /* Transición suave para tarjetas y retroalimentación */
-    .fade-in {
-      animation: fadeIn 0.28s ease-out;
+    button:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { opacity: 0.95; }
+    .btn-secondary { background: #E2E8F0; color: var(--text); }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .feedback.ok { background: #DCFCE7; color: #166534; display: block; }
+    .feedback.bad { background: #FEE2E2; color: #991B1B; display: block; }
+
+    #result-box {
+      display: none;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: white;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    #result-box.score-3 { background: linear-gradient(135deg, #15803D, #16A34A); }
+    #result-box.score-2 { background: linear-gradient(135deg, #002D62, #0072CE); }
+    #result-box.score-low { background: linear-gradient(135deg, #B45309, #D97706); }
+    #result-box h2 { margin: 0 0 6px 0; font-size: 1.5rem; }
+    #result-box .receipt-meta {
+      background: rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .sync-status {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      opacity: 0.95;
+      font-style: italic;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
     }
   </style>
 </head>
-<body class="bg-inst-light text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <div class="container">
+    <header>
+      <h1>Ticket de Salida · Valorización Algebraica</h1>
+      <p>Versión aleatoria única · Prof. Javier Berríos Ibacache</p>
+    </header>
 
-  <!-- Encabezado institucional -->
-  <header class="bg-inst-navy text-white shadow-md">
-    <div class="max-w-2xl mx-auto px-4 py-4 sm:py-5 flex items-center justify-between gap-3">
-      <div>
-        <p class="text-xs uppercase tracking-wider text-sky-200 font-semibold">Prof. Javier Berríos Ibacache</p>
-        <h1 class="text-lg sm:text-xl font-bold leading-tight">Ticket de Salida: Valorización Algebraica</h1>
-      </div>
-      <div class="hidden sm:flex items-center justify-center bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs font-medium text-sky-100 shrink-0">
-        ⏱ 3 minutos
-      </div>
+    <div id="result-box">
+      <h2 id="res-score">3 / 3 Logrado</h2>
+      <p id="res-msg" style="margin:0;font-size:0.95rem;"></p>
+      <div class="receipt-meta" id="res-meta"></div>
+      <div class="sync-status" id="sync-status">Enviando registro al profesor...</div>
     </div>
-  </header>
 
-  <!-- Contenido principal -->
-  <main class="max-w-2xl w-full mx-auto px-4 py-5 sm:py-6 flex-1 space-y-5">
+    <div class="card meta">
+      <label for="student-name" style="display:block;font-weight:600;margin-bottom:6px;font-size:0.92rem;color:var(--primary);">
+        Nombre o RUT (para registrar tu asistencia)
+      </label>
+      <input type="text" id="student-name" placeholder="Ej: Ana Pérez / 21.345.678-9">
+    </div>
 
-    <!-- Barra de control: Identificación opcional y regeneración -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-end gap-3">
-        <div class="flex-1">
-          <label for="studentId" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">
-            Nombre / RUT <span class="text-slate-400 font-normal normal-case">(opcional, aparece en tu comprobante)</span>
-          </label>
-          <input
-            id="studentId"
-            type="text"
-            placeholder="Ej: Camila Rojas · 21.345.678-9"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-inst-blue focus:border-inst-blue transition"
-          />
-        </div>
-        <button
-          id="btnNewTop"
-          type="button"
-          class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-inst-blue text-inst-blue hover:bg-sky-50 active:scale-[0.99] px-4 py-2.5 text-sm font-semibold transition"
-        >
-          ↻ Generar nueva versión aleatoria
-        </button>
-      </div>
-      <p class="text-xs text-slate-500">
-        Cada intento genera <strong>números distintos</strong> para evitar copias. Marca una alternativa por pregunta y presiona <strong>Verificar respuestas</strong>.
-      </p>
-    </section>
+    <form id="quiz-form"></form>
 
-    <!-- Contenedor de mensajes (reemplazo de alert) -->
-    <div id="messageBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-sm font-medium fade-in" role="alert"></div>
+    <div class="btn-group">
+      <button type="button" class="btn-primary" id="btn-submit" onclick="corregirQuiz()">Finalizar y comprobar</button>
+      <button type="button" class="btn-secondary" onclick="generarQuiz()">Generar nueva versión aleatoria</button>
+    </div>
 
-    <!-- Tarjeta de Resultado / Comprobante (oculta hasta verificar) -->
-    <section id="resultCard" class="hidden rounded-2xl shadow-md border p-5 fade-in"></section>
-
-    <!-- Contenedor de las 3 preguntas -->
-    <form id="quizForm" class="space-y-4">
-      <div id="questionsContainer" class="space-y-4"></div>
-
-      <!-- Botón principal de verificación -->
-      <div class="pt-1 flex flex-col sm:flex-row gap-3">
-        <button
-          id="btnCheck"
-          type="submit"
-          class="w-full rounded-xl bg-inst-navy hover:bg-inst-blue active:scale-[0.99] text-white font-semibold py-3.5 px-5 text-sm sm:text-base shadow-sm transition"
-        >
-          Verificar respuestas
-        </button>
-      </div>
-    </form>
-
-  </main>
-
-  <!-- Pie de página discreto -->
-  <footer class="max-w-2xl w-full mx-auto px-4 pb-6 pt-2 text-center text-xs text-slate-500">
-    Evaluación formativa de cierre de clase · Versión única aleatoria en cada carga
-  </footer>
+    <footer>
+      Cada recarga genera números distintos para evitar copias.
+    </footer>
+  </div>
 
   <script>
     // =========================================================================
-    // UTILIDADES MATEMÁTICAS Y ALEATORIAS
+    // CONFIGURACIÓN MAESTRA (Solo cambia TICKET_ID e INSTITUCION en nuevos HTML)
     // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrYbUMLuzqemeYQ3LnXo5qdEsHXh6r_FOVrbf6asm3V8a_sFiXwb3ENR2Tb4haeHBbiw/exec";
+    const TICKET_ID = "UCEN_Prueba_1_Valorizacion"; // Nombre exacto de la pestaña en Google Sheets
+    const INSTITUCION = "UCEN";
+
+    let preguntasActuales = [];
+    let intentoEnviado = false;
+
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+    function mezclar(arr) {
+      return arr
+        .map(v => ({ v, r: Math.random() }))
+        .sort((a, b) => a.r - b.r)
+        .map(o => o.v);
     }
 
-    function shuffle(array) {
-      const a = array.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+    function generarOpciones(correcta, distractores) {
+      const set = new Set([correcta]);
+      for (const d of distractores) {
+        if (d !== correcta && !Number.isNaN(d)) set.add(d);
       }
-      return a;
+      let offset = 1;
+      while (set.size < 4) {
+        set.add(correcta + offset);
+        if (set.size < 4) set.add(correcta - offset);
+        offset++;
+      }
+      return mezclar(Array.from(set).slice(0, 4));
     }
 
-    function generateAttemptCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+    function generarCodigoUnico() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "T-";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
       return code;
     }
 
-    // Garantiza que las 4 alternativas numéricas sean distintas
-    function buildUniqueOptions(correctVal, candidateDistractors) {
-      const set = new Set([correctVal]);
-      const ordered = [correctVal];
+    function generarQuiz() {
+      intentoEnviado = false;
+      document.getElementById("result-box").style.display = "none";
+      document.getElementById("btn-submit").disabled = false;
+      document.getElementById("btn-submit").textContent = "Finalizar y comprobar";
 
-      for (const d of candidateDistractors) {
-        if (!set.has(d) && ordered.length < 4) {
-          set.add(d);
-          ordered.push(d);
+      // Pregunta 1: Evaluación con negativos y paréntesis: a*x^2 - b*x
+      const a1 = randInt(2, 4);
+      const b1 = randInt(2, 6);
+      const x1 = -randInt(2, 4);
+      const c1 = a1 * (x1 * x1) - b1 * x1;
+      const err1a = -a1 * (x1 * x1) - b1 * x1; // Olvidar paréntesis en (-x)^2
+      const err1b = a1 * (x1 * x1) + b1 * x1;  // Error de signo en -bx
+      const err1c = a1 * x1 * 2 - b1 * x1;     // Multiplicar por 2 en vez de elevar al cuadrado
+
+      // Pregunta 2: Fracción algebraica exacta (m*p + n*q) / d
+      const d2 = randInt(2, 5);
+      const k2 = randInt(2, 6);
+      const p2 = randInt(2, 5);
+      const q2 = randInt(1, 4);
+      const numBase = d2 * k2;
+      const n2 = randInt(1, Math.min(3, Math.floor((numBase - 1) / q2)));
+      const resto = numBase - n2 * q2;
+      const m2 = resto;
+      const c2 = k2;
+      const err2a = Math.round((m2 * p2 + n2 * q2) / d2); // Usar p2 antes de ajustar
+      const m2Final = resto;
+      const x2val = 1; // Garantiza división exacta con m2Final * 1 + n2 * q2
+      const c2Exacto = (m2Final * x2val + n2 * q2) / d2;
+      const err2b = c2Exacto + d2;
+      const err2c = m2Final + n2 * q2; // Olvidar dividir por d2
+      const err2d = -c2Exacto;
+
+      // Pregunta 3: Energía cinética E = (m * v^2) / 2
+      const m3 = randInt(2, 5) * 2; // Siempre par
+      const v3 = randInt(2, 6);
+      const c3 = (m3 * v3 * v3) / 2;
+      const err3a = (m3 * v3 * 2) / 2;    // Confundir v^2 con 2v
+      const err3b = m3 * v3 * v3;         // Olvidar dividir por 2
+      const err3c = ((m3 * v3) ** 2) / 2; // Elevar (mv)^2
+
+      preguntasActuales = [
+        {
+          id: "p1",
+          titulo: `1. Si x = ${x1}, ¿cuál es el valor de la expresión?`,
+          expr: `${a1}x² − ${b1}x`,
+          correcta: c1,
+          opciones: generarOpciones(c1, [err1a, err1b, err1c]),
+          explicacion: `Al reemplazar con paréntesis: ${a1}(${x1})² − ${b1}(${x1}) = ${a1}(${x1*x1}) + ${-b1*x1} = ${c1}.`
+        },
+        {
+          id: "p2",
+          titulo: `2. Si x = ${x2val} e y = ${q2}, evalúa la fracción:`,
+          expr: `(${m2Final}x + ${n2}y) / ${d2}`,
+          correcta: c2Exacto,
+          opciones: generarOpciones(c2Exacto, [err2b, err2c, err2d]),
+          explicacion: `Numerador: ${m2Final}(${x2val}) + ${n2}(${q2}) = ${m2Final + n2*q2}. Al dividir por ${d2} resulta ${c2Exacto}.`
+        },
+        {
+          id: "p3",
+          titulo: `3. Para m = ${m3} kg y v = ${v3} m/s, calcula la energía cinética:`,
+          expr: `E = (m · v²) / 2`,
+          correcta: c3,
+          opciones: generarOpciones(c3, [err3a, err3b, err3c]),
+          explicacion: `Primero se eleva v: (${v3})² = ${v3*v3}. Luego E = (${m3} · ${v3*v3}) / 2 = ${c3} J.`
         }
-      }
+      ];
 
-      // Relleno de seguridad si algún distractor coincidió con la respuesta correcta
-      let offset = 1;
-      while (ordered.length < 4) {
-        const candidate = correctVal + (offset % 2 === 0 ? offset : -offset);
-        if (!set.has(candidate)) {
-          set.add(candidate);
-          ordered.push(candidate);
-        }
-        offset++;
-      }
-
-      return shuffle(ordered.map(v => ({ value: String(v), label: String(v), isCorrect: v === correctVal })));
+      const form = document.getElementById("quiz-form");
+      form.innerHTML = preguntasActuales.map((p, idx) => `
+        <div class="card" id="card-${p.id}">
+          <h2>${p.titulo}</h2>
+          <span class="math-expr">${p.expr}</span>
+          <div class="options">
+            ${p.opciones.map(opt => `
+              <label class="option-label">
+                <input type="radio" name="${p.id}" value="${opt}">
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="feedback" id="fb-${p.id}"></div>
+        </div>
+      `).join("");
     }
 
-    // =========================================================================
-    // GENERADORES DE PREGUNTAS (3 HABILIDADES / ERRORES TÍPICOS)
-    // =========================================================================
-
-    // Pregunta 1: Evaluación básica con números negativos y paréntesis
-    // Expresión: a·x² - b·x + c evaluada en x = -k
-    function createQuestion1() {
-      const a = randInt(2, 5);
-      const b = randInt(2, 6);
-      const c = randInt(1, 9);
-      const k = randInt(2, 4);
-      const x = -k;
-
-      const correct = a * (x * x) - b * x + c; // a·k² + b·k + c
-      // Distractores basados en errores típicos:
-      const errNoParensSquare = -a * (k * k) - b * x + c; // olvidar que (-k)² es positivo
-      const errSignMiddle = a * (k * k) - b * k + c;      // no aplicar -(-k) = +k
-      const errBothSigns = -a * (k * k) - b * k + c;      // ambos errores de signo
-      const errForgotCoeff = (k * k) - b * x + c;         // olvidar multiplicar por a
-
-      const options = buildUniqueOptions(correct, [
-        errNoParensSquare,
-        errSignMiddle,
-        errBothSigns,
-        errForgotCoeff
-      ]);
-
-      return {
-        id: 'q1',
-        number: 1,
-        tag: 'Evaluación con negativos y paréntesis',
-        promptHTML: `
-          Calcule el valor de la expresión
-          <span class="math font-semibold text-inst-navy mx-1">${a}x<sup>2</sup> &minus; ${b}x + ${c}</span>
-          cuando <span class="math font-semibold text-inst-navy">x = &minus;${k}</span>.
-        `,
-        options,
-        correctValue: String(correct),
-        explanationHTML: `
-          Sustituyendo <span class="math">x = (&minus;${k})</span> con paréntesis:<br/>
-          <span class="math">${a}(&minus;${k})<sup>2</sup> &minus; ${b}(&minus;${k}) + ${c}
-          = ${a}(${k * k}) + ${b * k} + ${c}
-          = ${a * k * k} + ${b * k} + ${c} = <strong>${correct}</strong></span>.<br/>
-          <span class="text-slate-600 text-xs">Recuerda: <span class="math">(&minus;${k})<sup>2</sup> = +${k * k}</span> y <span class="math">&minus;${b}(&minus;${k}) = +${b * k}</span>.</span>
-        `
+    function enviarResultados(nombre, codigo, p1Ok, p2Ok, p3Ok) {
+      const syncEl = document.getElementById("sync-status");
+      const payload = {
+        institucion: INSTITUCION,
+        ticket: TICKET_ID,
+        nombre: nombre || "Sin nombre",
+        codigo: codigo,
+        p1: p1Ok ? 1 : 0,
+        p2: p2Ok ? 1 : 0,
+        p3: p3Ok ? 1 : 0,
+        puntaje: (p1Ok ? 1 : 0) + (p2Ok ? 1 : 0) + (p3Ok ? 1 : 0)
       };
-    }
 
-    // Pregunta 2: Expresión racional con dos variables y división exacta
-    // Expresión: (a·x + b·y) / (x - y)
-    function createQuestion2() {
-      let a, b, x, y, num, den, correct;
-      // Buscamos valores enteros limpios con x != y y división exacta
-      do {
-        a = randInt(2, 5);
-        b = randInt(1, 5);
-        x = randInt(3, 8);
-        y = randInt(-3, 2);
-        if (x === y) continue;
-        num = a * x + b * y;
-        den = x - y;
-      } while (den === 0 || num % den !== 0 || Math.abs(num / den) > 25);
-
-      correct = num / den;
-
-      // Distractores por errores frecuentes:
-      const errDenSum = Math.round(num / (x + y || 1)); // sumar en el denominador en vez de restar
-      const errSignNum = Math.round((a * x - b * y) / den); // cambiar signo en el numerador
-      const errWrongOrder = -correct; // invertir resta (y - x)
-      const errOffByOne = correct + pick([-2, -1, 1, 2]);
-
-      const options = buildUniqueOptions(correct, [
-        errSignNum,
-        errWrongOrder,
-        errDenSum,
-        errOffByOne
-      ]);
-
-      const yStr = y < 0 ? `(&minus;${Math.abs(y)})` : `${y}`;
-      const yPlain = y < 0 ? `&minus;${Math.abs(y)}` : `${y}`;
-
-      return {
-        id: 'q2',
-        number: 2,
-        tag: 'Expresión racional con dos variables',
-        promptHTML: `
-          Evalúe la siguiente fracción algebraica para
-          <span class="math font-semibold text-inst-navy">x = ${x}</span> e
-          <span class="math font-semibold text-inst-navy">y = ${yPlain}</span>:
-          <div class="mt-2.5 text-center">
-            <span class="math font-semibold text-inst-navy text-lg">
-              <span class="frac"><span class="num">${a}x + ${b}y</span><span class="den">x &minus; y</span></span>
-            </span>
-          </div>
-        `,
-        options,
-        correctValue: String(correct),
-        explanationHTML: `
-          Reemplazamos cuidadosamente respetando los signos:<br/>
-          <span class="math">
-            <span class="frac"><span class="num">${a}(${x}) + ${b}${yStr}</span><span class="den">${x} &minus; ${yStr}</span></span>
-            = <span class="frac"><span class="num">${a * x} ${b * y >= 0 ? '+ ' + (b * y) : '&minus; ' + Math.abs(b * y)}</span><span class="den">${den}</span></span>
-            = <span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>
-            = <strong>${correct}</strong>
-          </span>.
-        `
-      };
-    }
-
-    // Pregunta 3: Aplicación física sencilla (Energía cinética E = m·v² / 2)
-    function createQuestion3() {
-      const m = pick([2, 4, 6, 8, 10]); // par para división exacta siempre
-      const v = randInt(2, 6);
-      const correct = (m * v * v) / 2;
-
-      // Distractores por errores típicos en fórmulas con potencia:
-      const errNoSquare = (m * v) / 2;                // olvidar elevar v al cuadrado
-      const errSquareAll = Math.pow((m * v) / 2, 2);  // elevar (m·v/2) completo al cuadrado
-      const errForgotDiv2 = m * v * v;                // olvidar dividir por 2
-      const errDouble = correct + m;
-
-      const options = buildUniqueOptions(correct, [
-        errNoSquare,
-        errForgotDiv2,
-        errSquareAll,
-        errDouble
-      ]);
-
-      return {
-        id: 'q3',
-        number: 3,
-        tag: 'Aplicación en fórmula científica',
-        promptHTML: `
-          En física, la energía cinética está dada por
-          <span class="math font-semibold text-inst-navy">E = <span class="frac"><span class="num">m &middot; v<sup>2</sup></span><span class="den">2</span></span></span>.
-          Si <span class="math font-semibold text-inst-navy">m = ${m} kg</span> y
-          <span class="math font-semibold text-inst-navy">v = ${v} m/s</span>, ¿cuál es el valor correcto de <span class="math">E</span> (en Joules)?
-        `,
-        options,
-        correctValue: String(correct),
-        explanationHTML: `
-          Primero se eleva al cuadrado la velocidad <span class="math">v</span> (prioridad de operaciones):<br/>
-          <span class="math">
-            E = <span class="frac"><span class="num">${m} &middot; ${v}<sup>2</sup></span><span class="den">2</span></span>
-            = <span class="frac"><span class="num">${m} &middot; ${v * v}</span><span class="den">2</span></span>
-            = <span class="frac"><span class="num">${m * v * v}</span><span class="den">2</span></span>
-            = <strong>${correct} J</strong>
-          </span>.
-        `
-      };
-    }
-
-    // =========================================================================
-    // ESTADO Y RENDERIZADO DE LA APLICACIÓN
-    // =========================================================================
-    let currentQuestions = [];
-    let isVerified = false;
-
-    const questionsContainer = document.getElementById('questionsContainer');
-    const resultCard = document.getElementById('resultCard');
-    const messageBox = document.getElementById('messageBox');
-    const btnCheck = document.getElementById('btnCheck');
-    const btnNewTop = document.getElementById('btnNewTop');
-    const quizForm = document.getElementById('quizForm');
-    const studentIdInput = document.getElementById('studentId');
-
-    function showMessage(text) {
-      messageBox.textContent = text;
-      messageBox.classList.remove('hidden');
-      messageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function hideMessage() {
-      messageBox.classList.add('hidden');
-      messageBox.textContent = '';
-    }
-
-    function initQuiz() {
-      isVerified = false;
-      hideMessage();
-      resultCard.classList.add('hidden');
-      resultCard.innerHTML = '';
-      btnCheck.classList.remove('hidden');
-
-      currentQuestions = [createQuestion1(), createQuestion2(), createQuestion3()];
-      renderQuestions();
-    }
-
-    function renderQuestions() {
-      questionsContainer.innerHTML = '';
-
-      currentQuestions.forEach((q) => {
-        const letters = ['A', 'B', 'C', 'D'];
-        const card = document.createElement('article');
-        card.id = `card-${q.id}`;
-        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5 transition';
-
-        const optionsHTML = q.options.map((opt, idx) => `
-          <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-inst-blue hover:bg-sky-50/40 cursor-pointer transition select-none" data-option-label="${q.id}-${idx}">
-            <input
-              type="radio"
-              name="${q.id}"
-              value="${opt.value}"
-              class="w-4 h-4 text-inst-blue focus:ring-inst-blue border-slate-300 shrink-0"
-            />
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold shrink-0">${letters[idx]}</span>
-            <span class="math text-slate-800 font-medium">${opt.label}</span>
-          </label>
-        `).join('');
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-inst-blue">
-              Pregunta ${q.number} de 3
-            </span>
-            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-              ${q.tag}
-            </span>
-          </div>
-          <div class="text-sm sm:text-base text-slate-800 leading-relaxed">
-            ${q.promptHTML}
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            ${optionsHTML}
-          </div>
-          <div id="feedback-${q.id}" class="hidden rounded-xl px-3.5 py-3 text-xs sm:text-sm leading-relaxed border"></div>
-        `;
-
-        questionsContainer.appendChild(card);
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        syncEl.textContent = "✓ Registro enviado correctamente al profesor.";
+      })
+      .catch(err => {
+        console.error("Error enviando datos:", err);
+        syncEl.textContent = "⚠ No se pudo conectar con el servidor. Toma captura de esta pantalla.";
       });
     }
 
-    function handleVerify(e) {
-      e.preventDefault();
-      if (isVerified) return;
-      hideMessage();
+    function corregirQuiz() {
+      let respondidas = 0;
+      const resultados = [];
 
-      // Recolectar respuestas y validar que las 3 estén contestadas
-      const answers = {};
-      const missing = [];
-      currentQuestions.forEach((q) => {
-        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
-        if (!selected) {
-          missing.push(q.number);
-        } else {
-          answers[q.id] = selected.value;
-        }
-      });
+      for (const p of preguntasActuales) {
+        const sel = document.querySelector(`input[name="${p.id}"]:checked`);
+        if (sel) respondidas++;
+        const esCorrecta = sel ? Number(sel.value) === p.correcta : false;
+        resultados.push(esCorrecta);
+      }
 
-      if (missing.length > 0) {
-        showMessage(`Por favor responde todas las preguntas antes de verificar. Falta la pregunta ${missing.join(', ')}.`);
+      if (respondidas < preguntasActuales.length) {
+        alert("Por favor responde las 3 preguntas antes de finalizar.");
         return;
       }
 
-      isVerified = true;
-      let score = 0;
-
-      // Evaluar cada pregunta y mostrar retroalimentación paso a paso
-      currentQuestions.forEach((q) => {
-        const userVal = answers[q.id];
-        const isCorrect = userVal === q.correctValue;
-        if (isCorrect) score++;
-
-        const card = document.getElementById(`card-${q.id}`);
-        const fb = document.getElementById(`feedback-${q.id}`);
-
-        // Bloquear inputs y resaltar visualmente
-        q.options.forEach((opt, idx) => {
-          const label = document.querySelector(`[data-option-label="${q.id}-${idx}"]`);
-          const input = label.querySelector('input');
-          input.disabled = true;
-          label.classList.remove('cursor-pointer', 'hover:border-inst-blue', 'hover:bg-sky-50/40');
-
-          if (opt.value === q.correctValue) {
-            label.classList.add('border-emerald-500', 'bg-emerald-50');
-          } else if (opt.value === userVal && !isCorrect) {
-            label.classList.add('border-rose-400', 'bg-rose-50');
-          } else {
-            label.classList.add('opacity-60');
-          }
-        });
-
-        card.classList.remove('border-slate-200');
-        card.classList.add(isCorrect ? 'border-emerald-300' : 'border-rose-300');
-
-        fb.classList.remove('hidden');
-        if (isCorrect) {
-          fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-          fb.innerHTML = `<div class="font-bold mb-1">✓ ¡Correcto!</div>${q.explanationHTML}`;
+      preguntasActuales.forEach((p, idx) => {
+        const fb = document.getElementById(`fb-${p.id}`);
+        if (resultados[idx]) {
+          fb.className = "feedback ok";
+          fb.innerHTML = `<strong>¡Correcto!</strong> ${p.explicacion}`;
         } else {
-          fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-          fb.innerHTML = `<div class="font-bold mb-1">✗ Revisa este paso (tu respuesta: ${userVal})</div>${q.explanationHTML}`;
+          fb.className = "feedback bad";
+          fb.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta era <strong>${p.correcta}</strong>. ${p.explicacion}`;
         }
       });
 
-      // Generar tarjeta final de comprobación para el docente
-      const studentName = studentIdInput.value.trim() || 'Estudiante (sin nombre ingresado)';
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const dateStr = now.toLocaleDateString('es-CL');
-      const code = generateAttemptCode();
+      const total = resultados.filter(Boolean).length;
+      const nombre = document.getElementById("student-name").value.trim() || "Anónimo";
+      const codigo = generarCodigoUnico();
+      const ahora = new Date().toLocaleString("es-CL");
 
-      const isPerfect = score === 3;
-      const cardStyle = isPerfect
-        ? 'bg-emerald-600 text-white border-emerald-700'
-        : score === 2
-          ? 'bg-inst-blue text-white border-sky-700'
-          : 'bg-amber-500 text-white border-amber-600';
-
-      const statusMsg = isPerfect
-        ? '¡Logro completo! Listo para mostrar al docente al salir.'
-        : score === 2
-          ? 'Buen avance. Revisa la retroalimentación abajo o intenta una nueva versión.'
-          : 'Conviene reforzar la regla de signos y prioridad. Revisa el paso a paso e inténtalo de nuevo.';
-
-      resultCard.className = `rounded-2xl shadow-md border p-5 fade-in ${cardStyle}`;
-      resultCard.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <p class="text-xs uppercase tracking-wider font-semibold opacity-90">Comprobante de Ticket de Salida</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold">${score} / 3 correctas</h2>
-            <p class="text-sm font-medium opacity-95">${statusMsg}</p>
-          </div>
-          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-3 text-xs space-y-1 shrink-0 border border-white/20">
-            <div><span class="opacity-80">Estudiante:</span> <strong class="block sm:inline">${escapeHTML(studentName)}</strong></div>
-            <div><span class="opacity-80">Hora:</span> <strong>${dateStr} · ${timeStr}</strong></div>
-            <div><span class="opacity-80">Código único:</span> <strong class="font-mono tracking-widest text-sm">${code}</strong></div>
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-white/20 flex justify-end">
-          <button
-            id="btnRetryInside"
-            type="button"
-            class="rounded-xl bg-white text-inst-navy hover:bg-slate-100 active:scale-[0.99] font-semibold px-4 py-2 text-sm shadow-sm transition"
-          >
-            ↻ Intentar con otros números
-          </button>
-        </div>
+      const box = document.getElementById("result-box");
+      box.className = total === 3 ? "score-3" : (total === 2 ? "score-2" : "score-low");
+      document.getElementById("res-score").textContent = `${total} / 3`;
+      document.getElementById("res-msg").textContent =
+        total === 3 ? "¡Excelente dominio! Puedes retirarte." :
+        total === 2 ? "Buen trabajo. Revisa el detalle de tu error." :
+        "Repasa los pasos antes de la próxima clase.";
+      document.getElementById("res-meta").innerHTML = `
+        <strong>Estudiante:</strong> ${nombre}<br>
+        <strong>Código de intento:</strong> ${codigo}<br>
+        <strong>Fecha y hora:</strong> ${ahora}
       `;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth" });
 
-      resultCard.classList.remove('hidden');
-      btnCheck.classList.add('hidden');
-      document.getElementById('btnRetryInside').addEventListener('click', () => {
-        initQuiz();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!intentoEnviado) {
+        intentoEnviado = true;
+        document.getElementById("btn-submit").disabled = true;
+        document.getElementById("btn-submit").textContent = "Resultado registrado";
+        enviarResultados(nombre, codigo, resultados[0], resultados[1], resultados[2]);
+      }
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[m]));
-    }
-
-    // Eventos
-    btnNewTop.addEventListener('click', initQuiz);
-    quizForm.addEventListener('submit', handleVerify);
-
-    // Carga inicial
-    window.addEventListener('DOMContentLoaded', initQuiz);
+    generarQuiz();
   </script>
 </body>
 </html>
