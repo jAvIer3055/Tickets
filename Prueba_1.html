@@ -201,11 +201,28 @@
     // =========================================================================
     // CONFIGURACIÓN MAESTRA (Solo cambia TICKET_ID e INSTITUCION en nuevos HTML)
     // =========================================================================
+// =========================================================================
+    // CONFIGURACIÓN MAESTRA
+    // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrYbUMLuzqemeYQ3LnXo5qdEsHXh6r_FOVrbf6asm3V8a_sFiXwb3ENR2Tb4haeHBbiw/exec";
+    
     const params = new URLSearchParams(window.location.search);
     const SECCION = params.get("sec") || "General";
     const TICKET_ID = `UCEN_Prueba_1_Valorizacion_${SECCION}`;
-    const INSTITUCION = "UCEN";
+    const INSTITUCION = "UCEN"; // Cambia a "INACAP" o "UST" según corresponda
+
+    // --- BLOQUE DE COLORES AUTOMÁTICOS (pega desde aquí) ---
+    const TEMAS = {
+      INACAP:   { primary: "#C8102E", accent: "#2D2926" }, // Rojo y antracita
+      UST:      { primary: "#006847", accent: "#003366" }, // Verde y azul
+      UCEN:     { primary: "#002D62", accent: "#0072CE" }, // Azul marino y celeste
+      GENERICA: { primary: "#1E3A5F", accent: "#C05621" }  // Pizarra y terracota
+    };
+
+    const tema = TEMAS[INSTITUCION] || TEMAS.GENERICA;
+    document.documentElement.style.setProperty("--primary", tema.primary);
+    document.documentElement.style.setProperty("--accent", tema.accent);
+    // --- HASTA AQUÍ ---
 
     let preguntasActuales = [];
     let intentoEnviado = false;
