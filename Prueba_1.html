@@ -202,7 +202,9 @@
     // CONFIGURACIÓN MAESTRA (Solo cambia TICKET_ID e INSTITUCION en nuevos HTML)
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrYbUMLuzqemeYQ3LnXo5qdEsHXh6r_FOVrbf6asm3V8a_sFiXwb3ENR2Tb4haeHBbiw/exec";
-    const TICKET_ID = "UCEN_Prueba_1_Valorizacion"; // Nombre exacto de la pestaña en Google Sheets
+    const params = new URLSearchParams(window.location.search);
+    const SECCION = params.get("sec") || "General";
+    const TICKET_ID = `UCEN_Prueba_1_Valorizacion_${SECCION}`;
     const INSTITUCION = "UCEN";
 
     let preguntasActuales = [];
